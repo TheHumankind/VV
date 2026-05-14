@@ -1,0 +1,58 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include  "Data/Structs/VVInventoryDataStructs.h"
+
+// Engine
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "VVInventoryGridWidgetBase.generated.h"
+
+class UVVInventoryComponent;
+class IVVComponentRegistry;
+class UCanvasPanel;
+class UBorder;
+class UBackgroundBlur;
+
+UCLASS()
+class VV_API UVVInventoryGridWidgetBase : public UUserWidget
+{
+	GENERATED_BODY()
+
+protected:
+	UPROPERTY(VisibleAnywhere, meta = (BindWidget), Category = "UI")
+	UCanvasPanel* CanvasPanel;
+	UPROPERTY(VisibleAnywhere, meta = (BindWidget), Category = "UI")
+	UBorder* Border;
+	UPROPERTY(VisibleAnywhere, meta = (BindWidget), Category = "UI")
+	UBackgroundBlur* BackgroundBlur;
+
+	IVVComponentRegistry* CharacterRef;
+	UPROPERTY()
+	UVVInventoryComponent* InventoryComponent;
+
+	int32 Columns;
+	int32 Rows;
+	float TileSize; 
+	FLines* LinesStructData;
+	TArray<FVector2D> VerticalStart;
+	TArray<FVector2D> VerticalEnd;
+	TArray<FVector2D> HorizontalStart;
+	TArray<FVector2D> HorizontalEnd;
+
+	UPanelSlot* PanelSlot;
+	
+	void CalculateLinesCoordinates();
+	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
+	void Refresh();
+	virtual int32 NativePaint(
+		const FPaintArgs& Args,
+		const FGeometry& AllottedGeometry,
+		const FSlateRect& MyCullingRect,
+		FSlateWindowElementList& OutDrawElements,
+		int32 LayerId,
+		const FWidgetStyle& InWidgetStyle,
+		bool bParentEnabled) const override;	
+};
