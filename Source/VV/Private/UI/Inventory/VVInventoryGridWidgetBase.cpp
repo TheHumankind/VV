@@ -60,7 +60,7 @@ void UVVInventoryGridWidgetBase::CalculateLinesCoordinates()
 		HorizontalEnd.Add(FVector2D(Columns * TileSize, TileSize * i));
 	}
 
-	//TODO: REFA CTOR CODE BELOW
+	//TODO: REFACTOR CODE BELOW
 	for (int32 i = 0; i <= Columns; i++)
 	{
 		float XTilePosition = TileSize * i;
