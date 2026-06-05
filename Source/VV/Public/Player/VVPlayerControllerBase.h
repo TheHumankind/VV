@@ -7,6 +7,9 @@
 #include "InputActionValue.h"
 #include "VVPlayerControllerBase.generated.h"
 
+class UEnhancedInputLocalPlayerSubsystem;
+DECLARE_MULTICAST_DELEGATE(FOnInventoryOpenDelegate);
+DECLARE_MULTICAST_DELEGATE(FOnRotateInventoryItem)
 
 class UMovementComponent;
 class UInputMappingContext;
@@ -20,7 +23,9 @@ class VV_API AVVPlayerControllerBase : public APlayerController
 
 public:
 	AVVPlayerControllerBase();
-
+	
+	FOnInventoryOpenDelegate OnInventoryOpen;
+	FOnRotateInventoryItem OnRotateInventoryItem;
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
@@ -28,6 +33,8 @@ protected:
 	//Input Mapping Context
 	UPROPERTY(EditDefaultsOnly, Category = "Input | Mapping")
 	TObjectPtr<UInputMappingContext> DefaultInputMapping;
+	UPROPERTY(EditDefaultsOnly, Category = "Input | Mapping")
+	TObjectPtr<UInputMappingContext> InventoryInputMapping;
 
 	//Input Actions Events 
 	UPROPERTY(EditDefaultsOnly, Category = "Input | Actions")
@@ -36,9 +43,12 @@ protected:
 	TObjectPtr<UInputAction> LookAction;
 	UPROPERTY(EditDefaultsOnly, Category = "Input | Actions")
 	TObjectPtr<UInputAction> ToggleInventoryAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Input | Actions")
+	TObjectPtr<UInputAction> RotateInventoryItemAction;
 
 private:
 		AVVHUDBase* HUDWidget;
+		UEnhancedInputLocalPlayerSubsystem* Subsystem;
 	
 		void CacheEssentialVariables();
 	
@@ -46,5 +56,6 @@ private:
 		void Move(const FInputActionValue& ActionValue);
 		void Look(const FInputActionValue& ActionValue);
 		void ToggleInventory(const FInputActionValue& ActionValue);
+		void RotateInventoryItem(const FInputActionValue& ActionValue);
 		
 };

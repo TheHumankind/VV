@@ -12,7 +12,6 @@ AVVItemBase::AVVItemBase()
 	SceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	SphereVolume = CreateDefaultSubobject<USphereComponent>(TEXT("SphereVolume"));
-
 	SetRootComponent(SceneComponent);
 	SphereVolume->SetupAttachment(SceneComponent);
 	Mesh->SetupAttachment(SceneComponent);
@@ -21,15 +20,29 @@ AVVItemBase::AVVItemBase()
 
 FIntPoint AVVItemBase::GetItemDimensions() const
 {
-	return ItemDimensions;
+	return ItemDataAsset->ItemInventoryDimensions;
 }
 
 UMaterialInterface* AVVItemBase::GetItemIcon()
 {
-	return Icon;
+	UMaterialInstance* MaterialInstance = ItemDataAsset->ItemInventoryIcon;
+	UMaterialInterface* MaterialInterface = Cast<UMaterialInterface>(MaterialInstance);
+	return MaterialInstance;
+}
+
+int32 AVVItemBase::GetStuckAmount()
+{
+	return StackAmount;
+}
+
+UVVItemDataAsset* AVVItemBase::GetItemDataAsset()
+{
+	if (!ItemDataAsset) return nullptr;
+	return ItemDataAsset;
 }
 
 void AVVItemBase::BeginPlay()
 {
 	Super::BeginPlay();
+	Mesh->SetStaticMesh(ItemDataAsset->ItemMesh);
 }

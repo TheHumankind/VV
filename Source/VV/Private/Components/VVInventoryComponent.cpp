@@ -4,6 +4,8 @@
 #include "Components/VVInventoryComponent.h"
 
 #include "Actors/VVItemBase.h"
+#include "Data/Structs/VVItemDataStruct.h"
+#include "Kismet/GameplayStatics.h"
 
 
 UVVInventoryComponent::UVVInventoryComponent()
@@ -22,18 +24,23 @@ void UVVInventoryComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
-
 //Iterating throw inventory "slots".
 //Each slot making check for availability by IsRoomAvailable function.
 bool UVVInventoryComponent::TryAddItem(AVVItemBase* ItemToAdd)
 {
 	if (ItemToAdd)
 	{
+		FItemDataStruct* ItemDataStruct = new FItemDataStruct(ItemToAdd->GetClass(), ItemToAdd->GetStuckAmount());
+		UInventoryItemData* ItemInstance = NewObject<UInventoryItemData>(this);
+
+		ItemInstance->SetDynamicData(ItemDataStruct);
+		ItemInstance->SetStaticData(ItemToAdd->GetItemDataAsset());
+		
 		for (int32 i = 0; i < Items.Num(); i++)
 		{
-			if (IsRoomAvailable(ItemToAdd, i))
+			if (IsRoomAvailable(ItemInstance, i))
 			{
-				AddItemAt(ItemToAdd, i);
+				AddItemAt(ItemInstance, i);
 				return true;
 			}
 		}
@@ -42,10 +49,10 @@ bool UVVInventoryComponent::TryAddItem(AVVItemBase* ItemToAdd)
 	return false;
 }
 
-// Start checking square in "Items" for a valid space to place an object.
-bool UVVInventoryComponent::IsRoomAvailable(AVVItemBase* ItemToAdd, int32 TopLeftIndex)
+// Start checking "square" in "Items" for a valid space to place an object.
+bool UVVInventoryComponent::IsRoomAvailable(UInventoryItemData* ItemToAdd, int32 TopLeftIndex)
 {
-	FIntPoint Dimensions = ItemToAdd->GetItemDimensions();
+	FIntPoint Dimensions = ItemToAdd->GetStaticData()->ItemInventoryDimensions;
 	FIntPoint Tile = IndexToTile(TopLeftIndex);
 	
 	for (int32 i = Tile.X; i <= Tile.X + Dimensions.X - 1; i++) {
@@ -109,7 +116,7 @@ bool UVVInventoryComponent::GetResultAtIndex(int32 Index)
 }
 
 //Returns an Item at given index
-AVVItemBase* UVVInventoryComponent::GetItemAtIndex(int32 Index)
+UInventoryItemData* UVVInventoryComponent::GetItemAtIndex(int32 Index)
 {
 	if (Items.IsValidIndex(Index))
 	{
@@ -119,9 +126,9 @@ AVVItemBase* UVVInventoryComponent::GetItemAtIndex(int32 Index)
 }
 
 //Add's Item into Items array if IsRoomAvailable() returns bool
-void UVVInventoryComponent::AddItemAt(AVVItemBase* ItemToAdd, int32 TopLeftIndex)
+void UVVInventoryComponent::AddItemAt(UInventoryItemData* ItemToAdd, int32 TopLeftIndex)
 {
-	FIntPoint Dimensions = ItemToAdd->GetItemDimensions();
+	FIntPoint Dimensions = ItemToAdd->GetStaticData()->ItemInventoryDimensions;
 	FIntPoint Tile = IndexToTile(TopLeftIndex);
 	for (int32 i = Tile.X; i <= Tile.X + Dimensions.X - 1; i++) {
 		for (int32 j = Tile.Y; j<= Tile.Y + Dimensions.Y - 1; j++)
@@ -129,11 +136,12 @@ void UVVInventoryComponent::AddItemAt(AVVItemBase* ItemToAdd, int32 TopLeftIndex
 			Items[TileToIndex(FIntPoint(i, j))] = ItemToAdd;
 		}
 	}
-	OnItemAdded.Broadcast();
+	ItemToAdd->GetDynamicData()->InventoryStartPosition = Tile;
+	OnItemAdded.Broadcast(ItemToAdd);
 }
 
 
-TMap<AVVItemBase*, FIntPoint> UVVInventoryComponent::GetAllItems()
+TMap<UInventoryItemData*, FIntPoint> UVVInventoryComponent::GetAllItems()
 {
 	for (int32 i = 0; i < Items.Num(); i++)
 	{
@@ -146,5 +154,22 @@ TMap<AVVItemBase*, FIntPoint> UVVInventoryComponent::GetAllItems()
 		}
 	}
 	return AllItems;
+}
+
+bool UVVInventoryComponent::RemoveItem(UInventoryItemData* ItemToRemove)
+{
+	bool RemoveResult = false;
+	if (ItemToRemove)
+	{
+		for (int32 i = 0; i < Items.Num(); i++)
+		{
+			if (ItemToRemove == Items[i])
+			{
+				Items[i] = nullptr;
+			}
+		}
+		RemoveResult = true;
+	}
+	return RemoveResult;
 }
 

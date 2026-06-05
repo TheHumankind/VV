@@ -17,7 +17,6 @@ class VV_API AVVPlayerCharacterBase : public AVVCharacterBase
 
 public:
 	AVVPlayerCharacterBase();
-	void ToggleInventory();
 	AActor* ItemToAdd;
 private:
 

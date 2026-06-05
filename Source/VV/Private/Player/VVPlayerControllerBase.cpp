@@ -21,7 +21,8 @@ void AVVPlayerControllerBase::BeginPlay()
 	Super::BeginPlay();
 
 	// Receive local Enhanced Input Subsystem
-	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+	if (Subsystem)
 	{
 		// Register New Mapping Context (in case of BeginPlay the default one that available
 		Subsystem->AddMappingContext(DefaultInputMapping, 0);
@@ -43,6 +44,7 @@ void AVVPlayerControllerBase::SetupInputComponent()
 	EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AVVPlayerControllerBase::Move);
 	EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AVVPlayerControllerBase::Look);
 	EnhancedInputComponent->BindAction(ToggleInventoryAction, ETriggerEvent::Started, this, &AVVPlayerControllerBase::ToggleInventory);
+	EnhancedInputComponent->BindAction(RotateInventoryItemAction, ETriggerEvent::Started, this, &AVVPlayerControllerBase::RotateInventoryItem);
 }
 
 //This function is used to collect and store some essential data if needed. 
@@ -81,6 +83,22 @@ void AVVPlayerControllerBase::ToggleInventory(const FInputActionValue& ActionVal
 {
 	if (HUDWidget)
 	{
-		HUDWidget->ToggleInventory();
+		if (IsValid(Subsystem))
+		{
+			if (bool IsInventoryOpened = HUDWidget->ToggleInventory())
+			{
+				Subsystem->AddMappingContext(InventoryInputMapping, 1);
+			}
+			else
+			{
+				Subsystem->RemoveMappingContext(InventoryInputMapping);
+			}
+			OnInventoryOpen.Broadcast();
+		}
 	}
+}
+
+void AVVPlayerControllerBase::RotateInventoryItem(const FInputActionValue& ActionValue)
+{
+	OnRotateInventoryItem.Broadcast();
 }

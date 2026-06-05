@@ -26,7 +26,10 @@ public:
 	UBackgroundBlur* Blur;
 
 protected:
-
+	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual bool NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override; 
 	virtual void NativeConstruct() override;
+
+private:
 	
 };

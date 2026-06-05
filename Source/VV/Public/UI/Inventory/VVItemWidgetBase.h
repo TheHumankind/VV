@@ -6,6 +6,9 @@
 #include "Blueprint/UserWidget.h"
 #include "VVItemWidgetBase.generated.h"
 
+class AVVPlayerControllerBase;
+class UInventoryItemData;
+struct FItemDataStruct;
 class AVVItemBase;
 class AVVPlayerCharacterBase;
 class UImage;
@@ -20,6 +23,22 @@ class VV_API UVVItemWidgetBase : public UUserWidget
 {
 	GENERATED_BODY()
 
+public:
+	void SetItemSize(FVector2D NewSize);
+
+	void SetWidgetItemData(UInventoryItemData* NewItemData);
+
+	void SetItemWidgetImage(UMaterialInterface* MaterialInterface);
+
+	UInventoryItemData* GetWidgetItemData();
+	void SetIsDragged(bool NewDraggedValue);
+	bool GetIsDragged();
+	
+	void SetupRotateBinding(AVVPlayerControllerBase* PlayerController);
+	void RotateItem();
+	FDelegateHandle GetRotateHandle();
+	bool RemoveRotateBinding(AVVPlayerControllerBase* PlayerController);
+
 protected:
 	UPROPERTY(EditAnywhere, meta = (BindWidget), Category = "UI")
 	UCanvasPanel* CanvasPanel;
@@ -33,11 +52,23 @@ protected:
 	UPROPERTY(EditAnywhere, meta = (BindWidget), Category = "UI")
 	UImage* ItemImage;
 
-	FVector2D ItemSize;
-
-	AVVPlayerCharacterBase* CharacterRef;
-
 	void Refresh(AActor* ItemToAdd);
 
 	virtual void NativeConstruct() override;
+	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseButtonDown( const FGeometry& InGeometry, const FPointerEvent& InMouseEvent );
+	virtual void NativeOnDragDetected(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent, UDragDropOperation*& OutOperation) override;
+private:
+	bool IsDragged = false;
+	FLinearColor BorderDefaultColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.4f);
+	FLinearColor BorderHoverColor = FLinearColor(0.4f, 0.4f, 0.7f, 0.8f);
+	FVector2D ItemSize;
+	UInventoryItemData* ItemData;
+	FSlateBrush* SlateBrush;
+	FDelegateHandle OnRotateHandle;
+	UDragDropOperation* DragDropOperation;
+	FIntPoint CurrentDimensions;
+	int32 TileSize;
+	
 };

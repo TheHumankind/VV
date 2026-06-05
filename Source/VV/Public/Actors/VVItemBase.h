@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/Assets/VVItemDataAsset.h"
 #include "GameFramework/Actor.h"
 #include "VVItemBase.generated.h"
 
@@ -20,6 +21,10 @@ public:
 
 	UMaterialInterface* GetItemIcon();
 
+	int32 GetStuckAmount();
+
+	UVVItemDataAsset* GetItemDataAsset();
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -30,13 +35,10 @@ protected:
 	UPROPERTY(EditAnywhere)
 	USphereComponent* SphereVolume;
 
-
-
 private:
-	UPROPERTY(EditAnywhere, Category = "Item Info | Inventory")
-	FIntPoint ItemDimensions = FIntPoint(0, 0);
+	UPROPERTY(EditDefaultsOnly, Category = "Item | Data")
+	UVVItemDataAsset* ItemDataAsset;
 
-	UPROPERTY(EditAnywhere, Category = "Item Info | UI")
-	UMaterialInterface* Icon;
-	
+	UPROPERTY(EditAnywhere, Category = "Item | Stats Data")
+	int32 StackAmount = 1;
 };

@@ -15,7 +15,7 @@ class VV_API AVVHUDBase : public AHUD
 	GENERATED_BODY()
 
 public:
-	void ToggleInventory();
+	bool ToggleInventory();
 
 	UPROPERTY(EditAnywhere, Category = "Player | Interface")
 	TSubclassOf<UUserWidget> InventoryWidgetClass;
@@ -24,12 +24,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Player | Interface")
 	TSubclassOf<UUserWidget> ItemWidgetClass;
 	UUserWidget* ItemWidget;
-	
+
 protected:
 	void BeginPlay() override;
 	void CacheInitialData();
 	
 private:
+	bool IsInventoryOpened = false;
 	APlayerController* PlayerControllerRef;
 	void CreateInventoryWidget(); 
 };

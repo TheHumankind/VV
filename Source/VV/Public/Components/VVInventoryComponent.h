@@ -3,12 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Actors/VVItemBase.h"
 #include "Components/ActorComponent.h"
 #include "VVInventoryComponent.generated.h"
 
-DECLARE_MULTICAST_DELEGATE(FItemAddedDelegate);
-
 class AVVItemBase;
+class UInventoryItemData;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FItemAddedDelegate, UInventoryItemData*);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class VV_API UVVInventoryComponent : public UActorComponent
@@ -27,21 +29,22 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 
-	TArray<AVVItemBase*> Items;
+	TArray<UInventoryItemData*> Items;
 	bool TryAddItem(AVVItemBase* ItemToAdd);
-	bool IsRoomAvailable(AVVItemBase* ItemToAdd, int32 TopLeftIndex);
+	bool IsRoomAvailable(UInventoryItemData* ItemToAdd, int32 TopLeftIndex);
 	FIntPoint IndexToTile(int32 Index);
 	int32 TileToIndex(FIntPoint Tile);
 	bool IsTileValid(FIntPoint Tile);
 	bool GetResultAtIndex(int32 Index);
-	AVVItemBase* GetItemAtIndex(int32 Index);
-	void AddItemAt(AVVItemBase* ItemToAdd, int32 TopLeftIndex);
-	TMap<AVVItemBase*, FIntPoint> GetAllItems();
-
-	FItemAddedDelegate OnItemAdded;
+	UInventoryItemData* GetItemAtIndex(int32 Index);
+	void AddItemAt(UInventoryItemData* ItemToAdd, int32 TopLeftIndex);
+	TMap<UInventoryItemData*, FIntPoint> GetAllItems();
+	bool RemoveItem(UInventoryItemData* ItemToRemove);
 	
+	FItemAddedDelegate OnItemAdded;
 protected:
 	virtual void BeginPlay() override;
-	TMap<AVVItemBase*, FIntPoint> AllItems;
+	TMap<UInventoryItemData*, FIntPoint> AllItems;
+	
 	
 };

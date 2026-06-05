@@ -22,7 +22,6 @@ AVVPlayerCharacterBase::AVVPlayerCharacterBase()
 void AVVPlayerCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
-
 	
 	if (APlayerController* LocalPlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0))
 	{

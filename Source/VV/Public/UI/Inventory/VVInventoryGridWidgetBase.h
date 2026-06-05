@@ -7,13 +7,16 @@
 // Engine
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Data/Structs/VVItemDataStruct.h"
 #include "VVInventoryGridWidgetBase.generated.h"
 
+class AVVItemBase;
 class UVVInventoryComponent;
 class IVVComponentRegistry;
 class UCanvasPanel;
 class UBorder;
 class UBackgroundBlur;
+class UInventoryItemData;
 
 UCLASS()
 class VV_API UVVInventoryGridWidgetBase : public UUserWidget
@@ -46,7 +49,7 @@ protected:
 	void CalculateLinesCoordinates();
 	virtual void NativeConstruct() override;
 	virtual void NativeOnInitialized() override;
-	void Refresh();
+	void GenerateItemLayout();
 	virtual int32 NativePaint(
 		const FPaintArgs& Args,
 		const FGeometry& AllottedGeometry,
@@ -54,5 +57,8 @@ protected:
 		FSlateWindowElementList& OutDrawElements,
 		int32 LayerId,
 		const FWidgetStyle& InWidgetStyle,
-		bool bParentEnabled) const override;	
+		bool bParentEnabled) const override;
+	void AddItemToInventoryGrid(UInventoryItemData* ItemToAdd);
+
+	void RefreshItemInventoryPosition();
 };

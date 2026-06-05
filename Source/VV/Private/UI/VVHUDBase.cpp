@@ -32,19 +32,22 @@ void AVVHUDBase::CreateInventoryWidget()
 }
 
 //This function is used to open/close widget from players screen
-void AVVHUDBase::ToggleInventory()
+bool AVVHUDBase::ToggleInventory()
 {
 	if (InventoryWidget->GetVisibility() == ESlateVisibility::Hidden)
 	{
 		InventoryWidget->SetVisibility(ESlateVisibility::Visible);
 		PlayerControllerRef->SetInputMode(FInputModeGameAndUI());
 		PlayerControllerRef->SetShowMouseCursor(true);
+		IsInventoryOpened = true;
 	}
 	else
 	{
 		InventoryWidget->SetVisibility(ESlateVisibility::Hidden);
 		PlayerControllerRef->SetInputMode(FInputModeGameOnly());
 		PlayerControllerRef->SetShowMouseCursor(false);
+		IsInventoryOpened = false;
 	}
+	return IsInventoryOpened;
 }
 
