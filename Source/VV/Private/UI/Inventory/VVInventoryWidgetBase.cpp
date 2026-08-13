@@ -31,7 +31,6 @@ bool UVVInventoryWidgetBase::NativeOnDrop(const FGeometry& InGeometry, const FDr
 	FVector SpawnLocation = PlayerPawn->GetActorLocation() + PlayerPawn->GetActorForwardVector() * 250;
 	FRotator SpawnRotation = FRotator(0, 0, 0);
 	FActorSpawnParameters SpawnParameters;
-
 	
 	OnDropResult = ComponentRegistry->GetInventoryComponent()->RemoveItem(ItemWidget->GetWidgetItemData());
 	if (OnDropResult) ItemWidget->RemoveRotateBinding(PlayerController);

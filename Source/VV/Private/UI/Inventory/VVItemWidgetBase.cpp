@@ -16,13 +16,7 @@ void UVVItemWidgetBase::NativeConstruct()
 {
 	Super::NativeConstruct();
 	SlateBrush = new FSlateBrush();
-	/*
-		CharacterRef = Cast<AVVPlayerCharacterBase>(UGameplayStatics::GetPlayerCharacter(GetWorld(), 0));
-		if (CharacterRef)
-		{
-			Refresh(CharacterRef->ItemToAdd);
-		}
-	*/
+	this->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
 }
 
 void UVVItemWidgetBase::NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
@@ -55,7 +49,6 @@ void UVVItemWidgetBase::NativeOnDragDetected(const FGeometry& InGeometry, const 
 	
 	if (!IsDragged) IsDragged = true;
 	
-	UE_LOG(LogTemp, Warning, TEXT("IsDragged - %hhd"), IsDragged)
 	OutOperation = DragDropOperation;
 	
 	this->RemoveFromParent();
@@ -67,7 +60,6 @@ void UVVItemWidgetBase::SetItemSize(FVector2D NewSize)
 	ItemSize = NewSize;
 	SizeBox->SetWidthOverride(ItemSize.X);
 	SizeBox->SetHeightOverride(ItemSize.Y);
-	Border->SetDesiredSizeScale(NewSize);
 	ImageSlot->SetSize(NewSize);	
 }
 
@@ -112,14 +104,21 @@ void UVVItemWidgetBase::RotateItem()
 {
 	if (IsDragged)
 	{
-		//TODO: Last stop was here;
 		FWidgetTransform Transform;
-		Transform.Angle = 90.f;
+		if (!IsTurned)
+		{
+			CurrentDimensions = FIntPoint(CurrentDimensions.Y, CurrentDimensions.X);
+			Transform.Angle = 90.f;
+			IsTurned = true;
+		}
+		else
+		{
+			CurrentDimensions = FIntPoint(CurrentDimensions.Y, CurrentDimensions.X);
+			Transform.Angle = 0.f;
+			IsTurned = false;
+			
+		}
 		this->SetRenderTransform(Transform);
-		this->SetRenderTransformPivot(FVector2D(.5, .5));
-		DragDropOperation->Pivot = EDragPivot::MouseDown;
-		DragDropOperation->Offset = FVector2D::ZeroVector;
-		DragDropOperation->DefaultDragVisual = this;
 	}
 }
 
@@ -135,21 +134,8 @@ bool UVVItemWidgetBase::RemoveRotateBinding(AVVPlayerControllerBase* PlayerContr
 	return RemovalResult;
 }
 
-void UVVItemWidgetBase::Refresh(AActor* ItemToAdd)
+FIntPoint UVVItemWidgetBase::GetCurrentWidgetDimensions()
 {
-	/*
-		AVVItemBase* ItemBase = Cast<AVVItemBase>(ItemToAdd);
-		ItemImage->SetBrushFromMaterial(ItemBase->GetItemIcon());
-		ItemSize = FVector2D(
-			ItemBase->GetItemDimensions().X * CharacterRef->GetInventoryComponent()->TileSize,
-			ItemBase->GetItemDimensions().Y * CharacterRef->GetInventoryComponent()->TileSize
-		);
-
-		SizeBox->SetWidthOverride(ItemSize.X);
-		SizeBox->SetHeightOverride(ItemSize.Y);
-
-		UCanvasPanelSlot* ImageCanvasSlot = UWidgetLayoutLibrary::SlotAsCanvasSlot(ItemImage);
-		ImageCanvasSlot->SetSize(ItemSize);
-	*/
+	return CurrentDimensions;
 }
 

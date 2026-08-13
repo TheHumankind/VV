@@ -15,24 +15,26 @@
 #include "Kismet/GameplayStatics.h"
 #include "Player/VVPlayerControllerBase.h"
 #include "UI/VVHUDBase.h"
+#include "UI/Inventory/VVInventoryItemPlacement.h"
 #include "UI/Inventory/VVItemWidgetBase.h"
 
 void UVVInventoryGridWidgetBase::NativeConstruct()
 {
 	Super::NativeConstruct();
-	
 }
+
 
 void UVVInventoryGridWidgetBase::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	CharacterRef = Cast<IVVComponentRegistry>(GetOwningPlayerPawn());
+
+	//Make a copy of crucial data
 	AVVPlayerControllerBase* PlayerControllerBase = Cast<AVVPlayerControllerBase>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
 	if (CharacterRef)
 	{
 		InventoryComponent =  CharacterRef->GetInventoryComponent();
 		InventoryComponent->OnItemAdded.AddUObject(this, &UVVInventoryGridWidgetBase::AddItemToInventoryGrid);
-		PlayerControllerBase->OnInventoryOpen.AddUObject(this, &UVVInventoryGridWidgetBase::RefreshItemInventoryPosition);
 		
 		Columns = InventoryComponent->Columns;
 		Rows = InventoryComponent->Rows;
@@ -46,6 +48,37 @@ void UVVInventoryGridWidgetBase::NativeOnInitialized()
 		BorderCanvasSlot->SetSize(FVector2D(GridWidth, GridHeight));
 		CalculateLinesCoordinates();
 	}
+}
+
+//Inventory grid OnDropEvent
+bool UVVInventoryGridWidgetBase::NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent,
+	UDragDropOperation* InOperation)
+{
+	bool OnDropResult = true;
+	return OnDropResult;
+}
+
+//OnDrag data update
+bool UVVInventoryGridWidgetBase::NativeOnDragOver(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent,
+	UDragDropOperation* InOperation)
+{
+	UVVItemWidgetBase* DraggedWidget = Cast<UVVItemWidgetBase>(InOperation->Payload);
+	if (DraggedWidget)
+	{
+		FVector2D LocalPosition = InGeometry.AbsoluteToLocal(InDragDropEvent.GetScreenSpacePosition());
+		
+		LocalPosition.X = LocalPosition.X - (0.5f * DraggedWidget->GetCurrentWidgetDimensions().X * TileSize);
+		LocalPosition.Y = LocalPosition.Y - (0.5f * DraggedWidget->GetCurrentWidgetDimensions().Y * TileSize);
+		
+		int32 IntX = LocalPosition.X / InventoryComponent->TileSize;
+
+		UE_LOG(LogTemp, Warning, TEXT("tile-size - %d x %d"))
+		
+		ItemInventoryPlacement->SetSizeBoxSize(DraggedWidget->GetCurrentWidgetDimensions(), InventoryComponent->TileSize);
+		ItemInventoryPlacement->SetItemPosition(LocalPosition);
+	}
+	
+	return Super::NativeOnDragOver(InGeometry, InDragDropEvent, InOperation);
 }
 
 // This function calculates coordinates. Those coords will be used to draw lines.
@@ -64,50 +97,6 @@ void UVVInventoryGridWidgetBase::CalculateLinesCoordinates()
 		HorizontalEnd.Add(FVector2D(Columns * TileSize, TileSize * i));
 	}
 	//TODO: REFACTOR CODE ABOVE
-
-	/*
-	for (int32 i = 0; i <= Columns; i++)
-	{
-		float XTilePosition = TileSize * i;
-		LinesStructData->XLines.Add(FVector2D(XTilePosition, XTilePosition));
-		LinesStructData->YLines.Add(FVector2D(0, TileSize * Rows));
-	}
-	
-	for (int32 i = 0; i <= Rows; i++)
-	{
-		float YTilePosition = TileSize * i;
-		LinesStructData->YLines.Add(FVector2D(YTilePosition, YTilePosition));
-		LinesStructData->XLines.Add(FVector2D(0, TileSize * Columns));
-	}
-	*/
-	
-	/*
-	for (int32 i = 0; i <= Columns; i++)
-	{
-		float XTilePosition = TileSize * i;
-		LinesStructData->XLines.Add(FVector2D(XTilePosition, XTilePosition));
-		LinesStructData->YLines.Add(FVector2D(0, TileSize * Rows));
-	}
-	
-	for (int32 i = 0; i <= Rows; i++)
-	{
-		float YTilePosition = TileSize * i;
-		LinesStructData->YLines.Add(FVector2D(YTilePosition, YTilePosition));
-		LinesStructData->XLines.Add(FVector2D(0, TileSize * Columns));
-	}
-	
-	for (const FVector2D Elements : LinesStructData->XLines)
-	{
-		StartX.Add(Elements.X);
-		EndX.Add(Elements.Y);
-	}
-	
-	for (const FVector2D Elements : LinesStructData->YLines)
-	{
-		StartY.Add(Elements.X);
-		EndY.Add(Elements.Y);
-	}
-	*/
 }
 
 // Each frame drawing an inventory.
@@ -150,6 +139,8 @@ int32 UVVInventoryGridWidgetBase::NativePaint(const FPaintArgs& Args, const FGeo
 	return int32();
 }
 
+
+// Create widget and add item into UI. 
 void UVVInventoryGridWidgetBase::AddItemToInventoryGrid(UInventoryItemData* ItemToAdd)
 {
 	FVector2D StartCoordinates = Border->GetCachedGeometry().GetLocalPositionAtCoordinates(FVector2D(0,0));
@@ -181,69 +172,3 @@ void UVVInventoryGridWidgetBase::AddItemToInventoryGrid(UInventoryItemData* Item
 		}
 	}
 }
-
-// DEPRECATED
-void UVVInventoryGridWidgetBase::RefreshItemInventoryPosition()
-{
-	/*
-	FVector2D StartCoordinates = Border->GetCachedGeometry().GetLocalPositionAtCoordinates(FVector2D(0,0));
-	TArray<UWidget*> InventoryWidgets = CanvasPanel->GetAllChildren();
-	TArray<UVVItemWidgetBase*> Items;
-	for (UWidget* CurrentWidget : InventoryWidgets)
-	{
-		if (UVVItemWidgetBase* ItemWidget = Cast<UVVItemWidgetBase>())
-		if (UPanelSlot* ItemWidget = Cast<UPanelSlot>(CurrentWidget))
-		{
-			int32 X =  ItemToAdd->DataAsset->ItemInventoryDimensions.X * InventoryComponent->TileSize + StartCoordinates.X;
-			int32 Y =  ItemToAdd->DataAsset->ItemInventoryDimensions.Y * InventoryComponent->TileSize + StartCoordinates.Y;
-		}
-	}
-	*/
-}
-
-void UVVInventoryGridWidgetBase::GenerateItemLayout()
-{
-	/*
-	FVector2D StartCoordinates = Border->GetCachedGeometry().GetLocalPositionAtCoordinates(FVector2D(0,0));
-	TArray<AVVItemBase*> Items;
-	InventoryComponent->GetAllItems().GetKeys(Items);
-	for (AVVItemBase* Item : Items)
-	{
-		APlayerController* PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-		AVVHUDBase* HUD = Cast<AVVHUDBase>(PlayerController->GetHUD());
-		UVVItemWidgetBase* ItemWidget = Cast<UVVItemWidgetBase>(CreateWidget(PlayerController, HUD->ItemWidgetClass));
-		ItemWidget->SetItemSize(FVector2D(InventoryComponent->TileSize * Item->GetItemDimensions().X, InventoryComponent->TileSize * Item->GetItemDimensions().Y));
-		PanelSlot = CanvasPanel->AddChild(ItemWidget);
-		int32 X = InventoryComponent->GetAllItems()[Item].X * InventoryComponent->TileSize + StartCoordinates.X;
-		int32 Y = InventoryComponent->GetAllItems()[Item].Y * InventoryComponent->TileSize + StartCoordinates.Y;
-		Cast<UCanvasPanelSlot>(PanelSlot)->SetPosition(FVector2D(X, Y));
-		Cast<UCanvasPanelSlot>(PanelSlot)->SetAutoSize(true);
-	}
-	*/
-	/*
-	FVector2D StartCoordinates = Border->GetCachedGeometry().GetLocalPositionAtCoordinates(FVector2D(0,0));
-	TArray<FItemDataStruct*> Keys;
-	InventoryComponent->GetAllItems().GetKeys(Keys);
-	APawn* Player = Cast<APawn>(CharacterRef);
-	if (AVVPlayerControllerBase* PlayerController = Cast<AVVPlayerControllerBase>(Player->GetController()))
-	{
-		if (AVVHUDBase* PlayerHUD = Cast<AVVHUDBase>( PlayerController->GetHUD()))
-		{
-			if (PlayerHUD->ItemWidgetClass)
-			{
-				PlayerHUD->ItemWidget = CreateWidget(GetWorld(), PlayerHUD->ItemWidgetClass);
-				for (FItemDataStruct* Item : Keys)
-				{
-					PlayerHUD->ItemWidget->SetOwningPlayer(PlayerController);
-					int32 X = InventoryComponent->GetAllItems()[Item].X * InventoryComponent->TileSize + StartCoordinates.X;
-					int32 Y = InventoryComponent->GetAllItems()[Item].Y * InventoryComponent->TileSize + StartCoordinates.Y;
-					
-					PanelSlot = CanvasPanel->AddChild(PlayerHUD->ItemWidget);
-					Cast<UCanvasPanelSlot>(PanelSlot)->SetAutoSize(true);
-					Cast<UCanvasPanelSlot>(PanelSlot)->SetPosition(FVector2D(X, Y));
-				}
-			}
-		}
-	}
-	*/
-} 

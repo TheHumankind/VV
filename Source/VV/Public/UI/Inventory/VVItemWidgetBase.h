@@ -25,20 +25,17 @@ class VV_API UVVItemWidgetBase : public UUserWidget
 
 public:
 	void SetItemSize(FVector2D NewSize);
-
 	void SetWidgetItemData(UInventoryItemData* NewItemData);
-
 	void SetItemWidgetImage(UMaterialInterface* MaterialInterface);
-
 	UInventoryItemData* GetWidgetItemData();
 	void SetIsDragged(bool NewDraggedValue);
 	bool GetIsDragged();
-	
 	void SetupRotateBinding(AVVPlayerControllerBase* PlayerController);
 	void RotateItem();
-	FDelegateHandle GetRotateHandle();
 	bool RemoveRotateBinding(AVVPlayerControllerBase* PlayerController);
-
+	FIntPoint GetCurrentWidgetDimensions();
+	FDelegateHandle GetRotateHandle();
+	
 protected:
 	UPROPERTY(EditAnywhere, meta = (BindWidget), Category = "UI")
 	UCanvasPanel* CanvasPanel;
@@ -52,8 +49,6 @@ protected:
 	UPROPERTY(EditAnywhere, meta = (BindWidget), Category = "UI")
 	UImage* ItemImage;
 
-	void Refresh(AActor* ItemToAdd);
-
 	virtual void NativeConstruct() override;
 	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
@@ -61,6 +56,7 @@ protected:
 	virtual void NativeOnDragDetected(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent, UDragDropOperation*& OutOperation) override;
 private:
 	bool IsDragged = false;
+	bool IsTurned = false;
 	FLinearColor BorderDefaultColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.4f);
 	FLinearColor BorderHoverColor = FLinearColor(0.4f, 0.4f, 0.7f, 0.8f);
 	FVector2D ItemSize;

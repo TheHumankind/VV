@@ -10,6 +10,7 @@
 #include "Data/Structs/VVItemDataStruct.h"
 #include "VVInventoryGridWidgetBase.generated.h"
 
+class UVVInventoryItemPlacement;
 class AVVItemBase;
 class UVVInventoryComponent;
 class IVVComponentRegistry;
@@ -30,6 +31,9 @@ protected:
 	UBorder* Border;
 	UPROPERTY(VisibleAnywhere, meta = (BindWidget), Category = "UI")
 	UBackgroundBlur* BackgroundBlur;
+	UPROPERTY(VisibleAnywhere, meta = (BindWidget), Category = "UI")
+	UVVInventoryItemPlacement* ItemInventoryPlacement;
+	
 
 	IVVComponentRegistry* CharacterRef;
 	UPROPERTY()
@@ -45,11 +49,13 @@ protected:
 	TArray<FVector2D> HorizontalEnd;
 
 	UPanelSlot* PanelSlot;
-	
+
+
 	void CalculateLinesCoordinates();
 	virtual void NativeConstruct() override;
 	virtual void NativeOnInitialized() override;
-	void GenerateItemLayout();
+	virtual bool NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override; 
+	virtual bool NativeOnDragOver(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override; 
 	virtual int32 NativePaint(
 		const FPaintArgs& Args,
 		const FGeometry& AllottedGeometry,
@@ -59,6 +65,4 @@ protected:
 		const FWidgetStyle& InWidgetStyle,
 		bool bParentEnabled) const override;
 	void AddItemToInventoryGrid(UInventoryItemData* ItemToAdd);
-
-	void RefreshItemInventoryPosition();
 };
