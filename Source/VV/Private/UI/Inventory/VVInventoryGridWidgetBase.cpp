@@ -1,6 +1,4 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "UI/Inventory/VVInventoryGridWidgetBase.h"
 
 #include "Actors/VVItemBase.h"
@@ -17,6 +15,7 @@
 #include "UI/VVHUDBase.h"
 #include "UI/Inventory/VVInventoryItemPlacement.h"
 #include "UI/Inventory/VVItemWidgetBase.h"
+
 
 void UVVInventoryGridWidgetBase::NativeConstruct()
 {
@@ -58,7 +57,7 @@ bool UVVInventoryGridWidgetBase::NativeOnDrop(const FGeometry& InGeometry, const
 	return OnDropResult;
 }
 
-//OnDrag data update
+//OnDrag item widget data update
 bool UVVInventoryGridWidgetBase::NativeOnDragOver(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent,
 	UDragDropOperation* InOperation)
 {
@@ -66,16 +65,21 @@ bool UVVInventoryGridWidgetBase::NativeOnDragOver(const FGeometry& InGeometry, c
 	if (DraggedWidget)
 	{
 		FVector2D LocalPosition = InGeometry.AbsoluteToLocal(InDragDropEvent.GetScreenSpacePosition());
-		
 		LocalPosition.X = LocalPosition.X - (0.5f * DraggedWidget->GetCurrentWidgetDimensions().X * TileSize);
 		LocalPosition.Y = LocalPosition.Y - (0.5f * DraggedWidget->GetCurrentWidgetDimensions().Y * TileSize);
-		
-		int32 IntX = LocalPosition.X / InventoryComponent->TileSize;
-
-		UE_LOG(LogTemp, Warning, TEXT("tile-size - %d x %d"))
+		int32 InventoryGridXPoint = LocalPosition.X / InventoryComponent->TileSize;
+		int32 InventoryGridYPoint = LocalPosition.Y / InventoryComponent->TileSize;
+		FVector2D ItemInventoryPlacementWidgetSnapCoordinates = FVector2D(InventoryGridXPoint * TileSize, InventoryGridYPoint * TileSize);
 		
 		ItemInventoryPlacement->SetSizeBoxSize(DraggedWidget->GetCurrentWidgetDimensions(), InventoryComponent->TileSize);
-		ItemInventoryPlacement->SetItemPosition(LocalPosition);
+		
+		if (
+			(ItemInventoryPlacementWidgetSnapCoordinates.X >= 0 && ItemInventoryPlacementWidgetSnapCoordinates.X + (DraggedWidget->GetCurrentWidgetDimensions().X * TileSize) <= (InventoryComponent->Columns) * TileSize)
+			&& (ItemInventoryPlacementWidgetSnapCoordinates.Y >= 0 && ItemInventoryPlacementWidgetSnapCoordinates.Y + (DraggedWidget->GetCurrentWidgetDimensions().Y * TileSize) <= (InventoryComponent->Rows) * TileSize)
+			) 
+		{
+			ItemInventoryPlacement->SetItemPosition(ItemInventoryPlacementWidgetSnapCoordinates);
+		}
 	}
 	
 	return Super::NativeOnDragOver(InGeometry, InDragDropEvent, InOperation);
